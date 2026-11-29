@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ফুচকা মামা (Fuchka Mama) — ফুচকা বানানোর বাংলা গেম | Fuchka Game Online</title>
+<meta name="description" content="ফুচকা মামা — ফ্রি বাংলা ফুচকা বানানোর গেম। কাস্টমারের অর্ডার মতো ঝাল/মিষ্টি টক দিয়ে ফুচকা বানাও, পরিবেশন করো, টাকা আয় করো। ব্রাউজারেই খেলুন, ডাউনলোড লাগবে না। লাইভ আড্ডা চ্যাটও আছে!">
+<meta name="keywords" content="ফুচকা মামা, ফুচকা গেম, Fuchka Mama, Fuchka Game, বাংলা গেম, পানিপুরি গেম, ফুচকা বানানোর গেম">
+<link rel="canonical" href="https://mamun-q.github.io/fuchka-mama/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ফুচকা মামা (Fuchka Mama) — ফুচকা বানানোর বাংলা গেম">
+<meta property="og:description" content="অর্ডার মতো ফুচকা বানাও, পরিবেশন করো, টাকা আয় করো। ফ্রি বাংলা গেম — ব্রাউজারেই খেলুন, সাথে লাইভ আড্ডা চ্যাট!">
+<meta property="og:url" content="https://mamun-q.github.io/fuchka-mama/">
+<meta name="theme-color" content="#14532d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='55' r='38' fill='%23e8a33d'/><circle cx='50' cy='50' r='30' fill='%23f5c86b'/><circle cx='42' cy='46' r='6' fill='%23b45309'/><circle cx='58' cy='52' r='6' fill='%2322c55e'/><circle cx='50' cy='60' r='5' fill='%23dc2626'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="30" height="30"><circle cx="50" cy="55" r="38" fill="#e8a33d"/><circle cx="50" cy="50" r="30" fill="#f5c86b"/><circle cx="42" cy="46" r="6" fill="#b45309"/><circle cx="58" cy="52" r="6" fill="#22c55e"/><circle cx="50" cy="60" r="5" fill="#dc2626"/></svg>
+      </span>
+      <div>
+        <h1>ফুচকা মামা</h1>
+        <p class="tagline">Fuchka Mama — ফুচকা বানানোর গেম</p>
+      </div>
+    </div>
+    <button id="chatToggle" class="chat-btn" type="button">আড্ডা চ্যাট <span id="chatDot" class="dot dot-off"></span></button>
+  </header>
+
+  <section class="hud" aria-label="খেলার অবস্থা">
+    <div class="hud-item"><span class="hud-label">দিন</span><strong id="hudDay">১</strong></div>
+    <div class="hud-item"><span class="hud-label">আয়</span><strong id="hudMoney">৳০</strong></div>
+    <div class="hud-item"><span class="hud-label">ধারাবাহিক</span><strong id="hudStreak">০</strong></div>
+    <div class="hud-item"><span class="hud-label">রাগী কাস্টমার</span><strong id="hudStrikes">০/৩</strong></div>
+    <div class="hud-item"><span class="hud-label">সেরা আয়</span><strong id="hudBest">৳০</strong></div>
+  </section>
+  <div class="timerbar" aria-hidden="true"><div id="timerFill"></div></div>
+  <p id="hudTime" class="hud-time">সময়: ৯০ সেকেন্ড</p>
+
+  <main id="gameArea">
+    <div id="customers" class="customers" aria-label="কাস্টমাররা"></div>
+    <p id="msgLine" class="msg-line" role="status">খেলা শুরু করতে নিচের বোতাম চাপো!</p>
+
+    <div class="counter">
+      <div class="plate-zone">
+        <div id="plate" class="plate" aria-label="তৈরি হচ্ছে এমন প্লেট">
+          <svg viewBox="0 0 120 60" class="plate-svg" aria-hidden="true"><ellipse cx="60" cy="34" rx="56" ry="20" fill="#e5e7eb"/><ellipse cx="60" cy="30" rx="48" ry="16" fill="#f9fafb"/></svg>
+          <div id="plateItems" class="plate-items"></div>
+        </div>
+        <p id="plateStatus" class="plate-status">প্লেট খালি</p>
+      </div>
+      <div class="actions">
+        <button class="act" id="btnShell" type="button">খোসা নাও</button>
+        <button class="act" id="btnFill" type="button">আলু ভর্তা দাও</button>
+        <button class="act" id="btnTokJhal" type="button">ঝাল টক</button>
+        <button class="act" id="btnTokMisti" type="button">মিষ্টি টক</button>
+        <button class="act" id="btnEgg" type="button">ডিম দাও</button>
+        <button class="act" id="btnDoi" type="button">দই দাও</button>
+        <button class="act act-warn" id="btnTrash" type="button">প্লেট ফেলো</button>
+      </div>
+      <p class="serve-hint">প্লেট তৈরি হলে কাস্টমারের কার্ডে ট্যাপ করে পরিবেশন করো।</p>
+    </div>
+  </main>
+
+  <div id="startOverlay" class="overlay">
+    <div class="overlay-card">
+      <h2>ফুচকা মামার দোকান</h2>
+      <p>কাস্টমারের অর্ডার দেখে ঠিকমতো ফুচকা বানাও — ঝাল টক না মিষ্টি টক, ডিম লাগবে নাকি দই — তারপর সময় থাকতেই পরিবেশন করো। দেরি হলে কাস্টমার রেগে চলে যাবে!</p>
+      <label class="name-label" for="playerName">তোমার নাম (চ্যাটে দেখাবে)</label>
+      <input id="playerName" type="text" maxlength="20" placeholder="যেমন: রাহিম" autocomplete="off">
+      <button id="btnStart" class="big-btn" type="button">খেলা শুরু</button>
+      <button id="btnNextDay" class="big-btn hidden" type="button">পরের দিন</button>
+      <p id="dayResult" class="day-result"></p>
+      <button id="btnShare" class="share-btn hidden" type="button">স্কোর শেয়ার করো</button>
+    </div>
+  </div>
+
+  <section id="chatPanel" class="chat-panel hidden" aria-label="লাইভ আড্ডা চ্যাট">
+    <div class="chat-head">
+      <strong>লাইভ আড্ডা</strong>
+      <span id="chatStatus" class="chat-status">সংযোগ হচ্ছে…</span>
+    </div>
+    <div id="chatMsgs" class="chat-msgs"></div>
+    <form id="chatForm" class="chat-form">
+      <input id="chatInput" type="text" maxlength="200" placeholder="কিছু লেখো…" autocomplete="off">
+      <button type="submit" class="chat-send">পাঠাও</button>
+    </form>
+    <p class="chat-note">চ্যাটের লেখা সংরক্ষণ হয় না — পেজ বন্ধ করলেই মুছে যায়। ভদ্রভাবে আড্ডা দাও।</p>
+  </section>
+
+  <section class="seo">
+    <h2>কীভাবে খেলবেন</h2>
+    <ol>
+      <li>কাস্টমার এলে তার অর্ডার বাবলে দেখো — কোন টক (ঝাল/মিষ্টি), ডিম বা দই লাগবে কিনা।</li>
+      <li>নিচের বোতাম দিয়ে ধাপে ধাপে প্লেট সাজাও: খোসা → আলু ভর্তা → টক → (ডিম/দই থাকলে)।</li>
+      <li>প্লেট তৈরি হলে ওই কাস্টমারের কার্ডে ট্যাপ করলেই পরিবেশন হয়ে যাবে।</li>
+      <li>দ্রুত পরিবেশন করলে বকশিশ বেশি; ধৈর্যের বার শেষ হওয়ার আগেই দিতে হবে। তিনজন কাস্টমার রেগে চলে গেলে দিন শেষ।</li>
+      <li>প্রতিদিন ৯০ সেকেন্ড — দিন যত বাড়বে, ভিড় আর তাড়া তত বাড়বে!</li>
+    </ol>
+
+    <h2>সাধারণ প্রশ্ন</h2>
+    <h3>ফুচকা মামা গেম কি ফ্রি?</h3>
+    <p>হ্যাঁ, সম্পূর্ণ ফ্রি। ডাউনলোড বা সাইন-আপ লাগবে না — ব্রাউজারেই সরাসরি খেলা যায়, ফোন ও কম্পিউটার দুটোতেই।</p>
+    <h3>লাইভ চ্যাটে কি সবাই লিখতে পারে?</h3>
+    <p>পারে। নাম লিখে খেলা শুরু করলেই আড্ডা চ্যাটে সবাই সবার সাথে কথা বলতে পারবে। চ্যাটের লেখা কোথাও জমা থাকে না।</p>
+    <h3>সেরা স্কোর কোথায় থাকে?</h3>
+    <p>তোমার সেরা আয় তোমার নিজের ফোন/ব্রাউজারেই সংরক্ষিত থাকে।</p>
+
+    <h2>ফুচকা মামা সম্পর্কে</h2>
+    <p>ফুচকা মামা (Fuchka Mama) একটি বাংলা ব্রাউজার গেম — রাস্তার পাশের প্রিয় ফুচকার দোকানের মজা এবার তোমার ফোনে। পানিপুরি, গোলগাপ্পা — নাম যাই হোক, বাংলাদেশে এটা ফুচকাই!</p>
+    <p>পড়াশোনার ফাঁকে মাথা ঠান্ডা করতে খেলো, আর পরীক্ষার প্রস্তুতির জন্য ঘুরে এসো <a href="https://porashona-edu.blogspot.com" target="_blank" rel="noopener">পড়াশোনা</a> — SSC, HSC-র ফ্রি নোট, সাজেশন ও লাইভ মডেল টেস্ট।</p>
+  </section>
+
+  <footer class="foot">ফুচকা মামা — LIMON-এর তৈরি ফ্রি বাংলা গেম</footer>
+</div>
+
+<script src="game.js"></script>
+<script src="chat.js"></script>
+</body>
+</html>
