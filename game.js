@@ -30,6 +30,50 @@ el.best.textContent = '৳' + bn(best);
 
 function say(text) { el.msg.textContent = text; }
 
+/* Funny voices: Bangla customers (bn) + Indian customers (hi), via the device speech engine. */
+let voiceOn = localStorage.getItem('fm_voice') !== 'off';
+let lastSpoke = 0;
+const LINES = {
+  bn_order: ['মামা, এক প্লেট ফুচকা!', 'মামা, জলদি করো, খিদে পাইছে!', 'মামা, টকটা ঝাল করে দিও!'],
+  bn_happy: ['আহ, দারুণ হইছে মামা!', 'মজা পাইছি মামা!', 'সেরা ফুচকা মামা!'],
+  bn_wrong: ['এটা কী দিলা মামা?!', 'আমি এটা চাই নাই!'],
+  bn_angry: ['ধুর, আর আসব না!', 'এত দেরি! গেলাম!'],
+  hi_order: ['भैया, गोलगप्पा दीजिए!', 'भैया, जल्दी करो, भूख लगी है!'],
+  hi_happy: ['बहुत बढ़िया भैया!', 'मज़ा आ गया भैया!'],
+  hi_wrong: ['अरे भैया, ये क्या दिया?!'],
+  hi_angry: ['अरे भैया, बहुत देर कर दी!'],
+};
+function pickVoice(lang) {
+  try {
+    const vs = speechSynthesis.getVoices();
+    return vs.find((v) => v.lang && v.lang.toLowerCase().startsWith(lang)) || null;
+  } catch (e) { return null; }
+}
+function speak(kind, lang) {
+  if (!voiceOn || !('speechSynthesis' in window)) return;
+  const now = performance.now();
+  if (now - lastSpoke < 2200) return;
+  lastSpoke = now;
+  const lines = LINES[lang + '_' + kind] || LINES['bn_' + kind];
+  if (!lines || !lines.length) return;
+  const u = new SpeechSynthesisUtterance(lines[Math.floor(Math.random() * lines.length)]);
+  const v = pickVoice(lang === 'hi' ? 'hi' : 'bn');
+  if (v) u.voice = v;
+  u.lang = lang === 'hi' ? 'hi-IN' : 'bn-BD';
+  u.rate = 1.05; u.pitch = 1.1 + Math.random() * 0.4;
+  try { speechSynthesis.speak(u); } catch (e) { /* noop */ }
+}
+const voiceState = $('voiceState');
+function renderVoiceBtn() { voiceState.textContent = voiceOn ? 'চালু' : 'বন্ধ'; }
+$('voiceToggle').addEventListener('click', () => {
+  voiceOn = !voiceOn;
+  localStorage.setItem('fm_voice', voiceOn ? 'on' : 'off');
+  if (!voiceOn && 'speechSynthesis' in window) speechSynthesis.cancel();
+  renderVoiceBtn();
+});
+renderVoiceBtn();
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
 function newPlate() { plate = { shell: false, fill: false, tok: null, extra: 'none' }; renderPlate(); }
 function plateReady() { return plate && plate.shell && plate.fill && plate.tok; }
 function plateDesc() {
@@ -67,13 +111,16 @@ function spawnCustomer() {
   const maxPatience = Math.max(11, 23 - day * 1.3);
   const extraRoll = Math.random();
   const extra = extraRoll < 0.55 ? 'none' : extraRoll < 0.78 ? 'egg' : 'doi';
-  customers.push({
+  const c = {
     id: ++custSeq,
     face: FACES[Math.floor(Math.random() * FACES.length)],
     tok: Math.random() < 0.5 ? 'jhal' : 'misti',
     extra,
+    lang: Math.random() < 0.2 ? 'hi' : 'bn',
     patience: maxPatience, maxPatience,
-  });
+  };
+  customers.push(c);
+  if (Math.random() < 0.45) speak('order', c.lang);
   renderCustomers();
 }
 function orderText(c) {
@@ -124,6 +171,7 @@ function serve(id, cardEl) {
   if (!plateReady()) { say('প্লেট এখনো তৈরি হয়নি — ' + (plate.fill ? 'টক দাও' : 'আলু ভর্তা দাও')); cardEl.classList.add('shake'); setTimeout(() => cardEl.classList.remove('shake'), 320); return; }
   if (plate.tok !== c.tok || plate.extra !== c.extra) {
     say('ভুল অর্ডার! ও চেয়েছিল: ' + orderText(c) + ' — প্লেট ফেলে আবার বানাও।');
+    speak('wrong', c.lang);
     cardEl.classList.add('shake'); setTimeout(() => cardEl.classList.remove('shake'), 320);
     streak = 0; newPlate(); updateHud(); return;
   }
@@ -134,6 +182,7 @@ function serve(id, cardEl) {
   if (streak >= 3) earn += Math.min(15, (streak - 2) * 5);
   money += earn; dayMoney += earn;
   say(c.face + ' খুশি! +৳' + bn(earn) + (streak >= 3 ? ' · ধারাবাহিক ' + bn(streak) : ''));
+  speak('happy', c.lang);
   customers.splice(idx, 1);
   newPlate(); updateHud();
 }
@@ -192,6 +241,7 @@ function tick(ts) {
   for (let i = customers.length - 1; i >= 0; i--) {
     customers[i].patience -= dt;
     if (customers[i].patience <= 0) {
+      speak('angry', customers[i].lang);
       customers.splice(i, 1);
       strikes += 1; streak = 0; changed = true;
       say('একজন কাস্টমার রেগে চলে গেল! (' + bn(strikes) + '/৩)');
