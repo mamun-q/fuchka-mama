@@ -39,6 +39,8 @@ body { font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
 @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
 
 .msg-line { margin: 12px 0 4px; text-align: center; font-weight: 700; color: var(--green); min-height: 24px; }
+.meme-pop { position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%) rotate(-4deg); background: #fef08a; color: #7c2d12; font-size: 26px; font-weight: 900; padding: 14px 22px; border-radius: 18px; border: 3px solid #f59e0b; box-shadow: 0 10px 30px rgba(0,0,0,.25); z-index: 40; text-align: center; pointer-events: none; animation: memepop 1.4s ease forwards; max-width: 88vw; }
+@keyframes memepop { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.6) rotate(-8deg); } 15% { opacity: 1; transform: translate(-50%,-50%) scale(1.08) rotate(-3deg); } 30% { transform: translate(-50%,-50%) scale(1) rotate(-4deg); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-60%) scale(1) rotate(-4deg); } }
 
 .counter { background: var(--card); border: 1px solid #fde68a; border-radius: 18px; padding: 12px; margin-top: 6px; }
 .plate-zone { text-align: center; }

@@ -63,6 +63,24 @@ function speak(kind, lang) {
   u.rate = 1.05; u.pitch = 1.1 + Math.random() * 0.4;
   try { speechSynthesis.speak(u); } catch (e) { /* noop */ }
 }
+/* Meme reactions: big on-screen pop + spoken in a funny high pitch. */
+const MEMES = ['সেই হইছে মামা!', 'ও মা গো, সেরা!', 'খাইছে আমারে!', 'প্যারা নাই, চিল করো!', 'মামা তুমি ওস্তাদ!', 'হায় হায়, কী হইলো!', 'একদম ফাটাফাটি!', 'বাপ রে বাপ!'];
+let memeTimer = null;
+function showMeme() {
+  const t = MEMES[Math.floor(Math.random() * MEMES.length)];
+  const pop = $('memePop');
+  pop.textContent = t;
+  pop.classList.remove('hidden');
+  pop.style.animation = 'none'; void pop.offsetWidth; pop.style.animation = '';
+  clearTimeout(memeTimer);
+  memeTimer = setTimeout(() => pop.classList.add('hidden'), 1450);
+  if (voiceOn && 'speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(t);
+    const v = pickVoice('bn'); if (v) u.voice = v;
+    u.lang = 'bn-BD'; u.rate = 1.1; u.pitch = 1.5;
+    try { speechSynthesis.speak(u); lastSpoke = performance.now(); } catch (e) { /* noop */ }
+  }
+}
 const voiceState = $('voiceState');
 function renderVoiceBtn() { voiceState.textContent = voiceOn ? 'চালু' : 'বন্ধ'; }
 $('voiceToggle').addEventListener('click', () => {
@@ -182,7 +200,7 @@ function serve(id, cardEl) {
   if (streak >= 3) earn += Math.min(15, (streak - 2) * 5);
   money += earn; dayMoney += earn;
   say(c.face + ' খুশি! +৳' + bn(earn) + (streak >= 3 ? ' · ধারাবাহিক ' + bn(streak) : ''));
-  speak('happy', c.lang);
+  if (streak >= 3 || Math.random() < 0.22) showMeme(); else speak('happy', c.lang);
   customers.splice(idx, 1);
   newPlate(); updateHud();
 }
@@ -217,6 +235,7 @@ function startDay() {
 }
 function endDay(reason) {
   playing = false;
+  if (reason === 'time') showMeme();
   if (dayMoney > best) { best = dayMoney; localStorage.setItem('fm_best', String(best)); }
   el.dayResult.textContent = (reason === 'strikes'
     ? 'তিনজন কাস্টমার রেগে চলে গেছে — দিন শেষ!'
