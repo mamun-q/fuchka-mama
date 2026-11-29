@@ -51,17 +51,19 @@ function pickVoice(lang) {
 }
 function speak(kind, lang) {
   if (!voiceOn || !('speechSynthesis' in window)) return;
-  const now = performance.now();
-  if (now - lastSpoke < 2200) return;
-  lastSpoke = now;
-  const lines = LINES[lang + '_' + kind] || LINES['bn_' + kind];
-  if (!lines || !lines.length) return;
-  const u = new SpeechSynthesisUtterance(lines[Math.floor(Math.random() * lines.length)]);
-  const v = pickVoice(lang === 'hi' ? 'hi' : 'bn');
-  if (v) u.voice = v;
-  u.lang = lang === 'hi' ? 'hi-IN' : 'bn-BD';
-  u.rate = 1.05; u.pitch = 1.1 + Math.random() * 0.4;
-  try { speechSynthesis.speak(u); } catch (e) { /* noop */ }
+  try {
+    const now = performance.now();
+    if (now - lastSpoke < 2200) return;
+    lastSpoke = now;
+    const lines = LINES[lang + '_' + kind] || LINES['bn_' + kind];
+    if (!lines || !lines.length) return;
+    const u = new SpeechSynthesisUtterance(lines[Math.floor(Math.random() * lines.length)]);
+    const v = pickVoice(lang === 'hi' ? 'hi' : 'bn');
+    if (v) u.voice = v;
+    u.lang = lang === 'hi' ? 'hi-IN' : 'bn-BD';
+    u.rate = 1.05; u.pitch = 1.1 + Math.random() * 0.4;
+    speechSynthesis.speak(u);
+  } catch (e) { /* voice must never break the game */ }
 }
 /* Meme reactions: big on-screen pop + spoken in a funny high pitch. */
 const MEMES = ['সেই হইছে মামা!', 'ও মা গো, সেরা!', 'খাইছে আমারে!', 'প্যারা নাই, চিল করো!', 'মামা তুমি ওস্তাদ!', 'হায় হায়, কী হইলো!', 'একদম ফাটাফাটি!', 'বাপ রে বাপ!'];
@@ -75,10 +77,12 @@ function showMeme() {
   clearTimeout(memeTimer);
   memeTimer = setTimeout(() => pop.classList.add('hidden'), 1450);
   if (voiceOn && 'speechSynthesis' in window) {
-    const u = new SpeechSynthesisUtterance(t);
-    const v = pickVoice('bn'); if (v) u.voice = v;
-    u.lang = 'bn-BD'; u.rate = 1.1; u.pitch = 1.5;
-    try { speechSynthesis.speak(u); lastSpoke = performance.now(); } catch (e) { /* noop */ }
+    try {
+      const u = new SpeechSynthesisUtterance(t);
+      const v = pickVoice('bn'); if (v) u.voice = v;
+      u.lang = 'bn-BD'; u.rate = 1.1; u.pitch = 1.5;
+      speechSynthesis.speak(u); lastSpoke = performance.now();
+    } catch (e) { /* voice must never break the game */ }
   }
 }
 const voiceState = $('voiceState');
