@@ -5,6 +5,16 @@ const BN = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
 const bn = (n) => String(n).replace(/\d/g, (d) => BN[+d]);
 
 const FACES = ['🧑','👩','🧔','👵','👦','👧','🧕','👴','👱‍♀️','🧑‍🎓'];
+const CLD = 'https://res.cloudinary.com/e3sdmsgs/image/upload/f_auto,q_auto,w_360/';
+const PORTRAITS = [
+  { img: CLD + 'v1795980345/fclpijdbfn86w01pmdby.jpg', lang: 'bn' },
+  { img: CLD + 'v1795980346/ip7pj0xfqem9uta8qnvi.jpg', lang: 'bn' },
+  { img: CLD + 'v1795980347/i9cf27gqeeexnwy35ox7.jpg', lang: 'bn' },
+  { img: CLD + 'v1795980348/lgbb85i23dphuluipwts.jpg', lang: 'bn' },
+  { img: CLD + 'v1795980349/quzueqgli2mhvqbr1f17.jpg', lang: 'bn' },
+  { img: CLD + 'v1795980350/y7t4vypr9cndamx3umlm.jpg', lang: 'hi' },
+];
+const enteredIds = new Set();
 const PRICE = { none: 30, egg: 40, doi: 50 };
 const EXTRA_LABEL = { none: 'সাধারণ', egg: 'ডিম ফুচকা', doi: 'দই ফুচকা' };
 
@@ -19,7 +29,7 @@ let timeLeft = 90, playing = false, custSeq = 0, spawnIn = 0, lastTs = 0;
 const el = {
   day: $('hudDay'), money: $('hudMoney'), streak: $('hudStreak'), strikes: $('hudStrikes'),
   best: $('hudBest'), time: $('hudTime'), timerFill: $('timerFill'),
-  customers: $('customers'), msg: $('msgLine'), plateItems: $('plateItems'), plateStatus: $('plateStatus'),
+  customers: $('customers'), msg: $('msgLine'), bubble: $('stageBubble'), mama: $('mamaImg'), plateItems: $('plateItems'), plateStatus: $('plateStatus'),
   overlay: $('startOverlay'), dayResult: $('dayResult'), btnStart: $('btnStart'), btnNextDay: $('btnNextDay'),
   btnShare: $('btnShare'), name: $('playerName'),
   btns: { shell: $('btnShell'), fill: $('btnFill'), jhal: $('btnTokJhal'), misti: $('btnTokMisti'), egg: $('btnEgg'), doi: $('btnDoi'), trash: $('btnTrash') },
@@ -28,7 +38,26 @@ const el = {
 el.name.value = localStorage.getItem('fm_name') || '';
 el.best.textContent = '৳' + bn(best);
 
-function say(text) { el.msg.textContent = text; }
+function say(text) {
+  el.msg.textContent = text;
+  if (el.bubble) el.bubble.textContent = text;
+}
+function mamaReact(cls) {
+  if (!el.mama) return;
+  el.mama.classList.remove('react-happy', 'react-no');
+  void el.mama.offsetWidth;
+  el.mama.classList.add(cls);
+  setTimeout(() => el.mama.classList.remove(cls), 750);
+}
+function coinFloat(amount) {
+  const host = el.money.parentElement;
+  if (!host) return;
+  const s = document.createElement('span');
+  s.className = 'coin-float';
+  s.textContent = '+৳' + bn(amount);
+  host.appendChild(s);
+  setTimeout(() => s.remove(), 1000);
+}
 
 /* Funny voices: Bangla customers (bn) + Indian customers (hi), via the device speech engine. */
 let voiceOn = localStorage.getItem('fm_voice') !== 'off';
@@ -133,12 +162,14 @@ function spawnCustomer() {
   const maxPatience = Math.max(11, 23 - day * 1.3);
   const extraRoll = Math.random();
   const extra = extraRoll < 0.55 ? 'none' : extraRoll < 0.78 ? 'egg' : 'doi';
+  const p = PORTRAITS[Math.floor(Math.random() * PORTRAITS.length)];
   const c = {
     id: ++custSeq,
     face: FACES[Math.floor(Math.random() * FACES.length)],
+    img: p.img,
     tok: Math.random() < 0.5 ? 'jhal' : 'misti',
     extra,
-    lang: Math.random() < 0.2 ? 'hi' : 'bn',
+    lang: p.lang,
     patience: maxPatience, maxPatience,
   };
   customers.push(c);
@@ -159,9 +190,14 @@ function renderCustomers() {
       div.className = 'cust empty';
       div.textContent = 'কাস্টমার আসছে…';
     } else {
-      div.className = 'cust' + (lastReady ? ' ready' : '');
+      div.className = 'cust' + (lastReady ? ' ready' : '') + (enteredIds.has(c.id) ? '' : ' enter');
+      enteredIds.add(c.id);
       const pct = Math.max(0, (c.patience / c.maxPatience) * 100);
-      const face = document.createElement('div'); face.className = 'face'; face.textContent = c.face;
+      const face = document.createElement('div'); face.className = 'face';
+      const pic = document.createElement('img');
+      pic.className = 'cust-img'; pic.src = c.img; pic.alt = 'কাস্টমার'; pic.loading = 'lazy';
+      pic.addEventListener('error', () => { pic.remove(); face.textContent = c.face; face.classList.add('emoji-face'); });
+      face.appendChild(pic);
       const order = document.createElement('div'); order.className = 'order'; order.textContent = orderText(c);
       const bar = document.createElement('div'); bar.className = 'patience';
       const fill = document.createElement('div'); fill.style.width = pct + '%';
@@ -181,6 +217,7 @@ function updatePatienceBars() {
     const pct = Math.max(0, (c.patience / c.maxPatience) * 100);
     rec.fill.style.width = pct + '%';
     rec.fill.classList.toggle('low', pct < 30);
+    rec.root.classList.toggle('hurry', pct < 30);
   }
   if (plateReady() !== lastReady) renderCustomers();
 }
@@ -190,9 +227,10 @@ function serve(id, cardEl) {
   if (idx < 0) return;
   const c = customers[idx];
   if (!plate || !plate.shell) { say('আগে প্লেটে ফুচকা বানাও!'); return; }
-  if (!plateReady()) { say('প্লেট এখনো তৈরি হয়নি — ' + (plate.fill ? 'টক দাও' : 'আলু ভর্তা দাও')); cardEl.classList.add('shake'); setTimeout(() => cardEl.classList.remove('shake'), 320); return; }
+  if (!plateReady()) { say('প্লেট এখনো তৈরি হয়নি — ' + (plate.fill ? 'টক দাও' : 'আলু ভর্তা দাও')); mamaReact('react-no'); cardEl.classList.add('shake'); setTimeout(() => cardEl.classList.remove('shake'), 320); return; }
   if (plate.tok !== c.tok || plate.extra !== c.extra) {
     say('ভুল অর্ডার! ও চেয়েছিল: ' + orderText(c) + ' — প্লেট ফেলে আবার বানাও।');
+    mamaReact('react-no');
     speak('wrong', c.lang);
     cardEl.classList.add('shake'); setTimeout(() => cardEl.classList.remove('shake'), 320);
     streak = 0; newPlate(); updateHud(); return;
@@ -203,6 +241,8 @@ function serve(id, cardEl) {
   streak += 1;
   if (streak >= 3) earn += Math.min(15, (streak - 2) * 5);
   money += earn; dayMoney += earn;
+  mamaReact('react-happy');
+  coinFloat(earn);
   say(c.face + ' খুশি! +৳' + bn(earn) + (streak >= 3 ? ' · ধারাবাহিক ' + bn(streak) : ''));
   if (streak >= 3 || Math.random() < 0.22) showMeme(); else speak('happy', c.lang);
   customers.splice(idx, 1);
@@ -230,7 +270,7 @@ function startDay() {
   const name = el.name.value.trim();
   if (name) localStorage.setItem('fm_name', name);
   money = day === 1 ? 0 : money;
-  dayMoney = 0; streak = 0; strikes = 0; customers = []; timeLeft = 90; spawnIn = 0.4;
+  dayMoney = 0; streak = 0; strikes = 0; customers = []; enteredIds.clear(); timeLeft = 90; spawnIn = 0.4;
   playing = true; newPlate(); lastTs = performance.now();
   el.overlay.classList.add('hidden');
   say('দিন ' + bn(day) + ' শুরু! কাস্টমার আসছে…');
@@ -265,6 +305,7 @@ function tick(ts) {
     customers[i].patience -= dt;
     if (customers[i].patience <= 0) {
       speak('angry', customers[i].lang);
+      mamaReact('react-no');
       customers.splice(i, 1);
       strikes += 1; streak = 0; changed = true;
       say('একজন কাস্টমার রেগে চলে গেল! (' + bn(strikes) + '/৩)');

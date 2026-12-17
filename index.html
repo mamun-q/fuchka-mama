@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="google-site-verification" content="MFag6rltsudTOTjJ8JtksKM4BBWqEkIi46n7598j5bE">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://res.cloudinary.com; connect-src 'self' https://ouyuijpxhhvtnxnvavza.supabase.co wss://ouyuijpxhhvtnxnvavza.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ফুচকা মামা (Fuchka Mama) — ফুচকা বানানোর বাংলা গেম | Fuchka Game Online | Md Mamun Hossen Limon</title>
 <meta name="author" content="Md Mamun Hossen Limon">
@@ -13,6 +15,7 @@
 <meta property="og:title" content="ফুচকা মামা (Fuchka Mama) — ফুচকা বানানোর বাংলা গেম">
 <meta property="og:description" content="অর্ডার মতো ফুচকা বানাও, পরিবেশন করো, টাকা আয় করো। ফ্রি বাংলা গেম — ব্রাউজারেই খেলুন, সাথে লাইভ আড্ডা চ্যাট!">
 <meta property="og:url" content="https://mamun-q.github.io/fuchka-mama/">
+<meta property="og:image" content="https://res.cloudinary.com/e3sdmsgs/image/upload/f_auto,q_auto,w_1100/v1795980344/bfim2fq2kjcaqxhzha5i.jpg">
 <meta name="theme-color" content="#14532d">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='55' r='38' fill='%23e8a33d'/><circle cx='50' cy='50' r='30' fill='%23f5c86b'/><circle cx='42' cy='46' r='6' fill='%23b45309'/><circle cx='58' cy='52' r='6' fill='%2322c55e'/><circle cx='50' cy='60' r='5' fill='%23dc2626'/></svg>">
 <link rel="stylesheet" href="style.css">
@@ -49,6 +52,10 @@
 
   <main id="gameArea">
     <div id="memePop" class="meme-pop hidden" aria-hidden="true"></div>
+    <div class="stage">
+      <img id="mamaImg" class="mama" src="https://res.cloudinary.com/e3sdmsgs/image/upload/f_auto,q_auto/v1795980343/rz4n04qj8dez5uvpdpx4.jpg" alt="ফুচকা মামা">
+      <div id="stageBubble" class="stage-bubble">আসসালামু আলাইকুম! গরম গরম ফুচকা খাবেন?</div>
+    </div>
     <div id="customers" class="customers" aria-label="কাস্টমাররা"></div>
     <p id="msgLine" class="msg-line" role="status">খেলা শুরু করতে নিচের বোতাম চাপো!</p>
 
@@ -75,6 +82,7 @@
 
   <div id="startOverlay" class="overlay">
     <div class="overlay-card">
+      <img class="overlay-mama" src="https://res.cloudinary.com/e3sdmsgs/image/upload/f_auto,q_auto/v1795980343/rz4n04qj8dez5uvpdpx4.jpg" alt="ফুচকা মামা তার দোকানে">
       <h2>ফুচকা মামার দোকান</h2>
       <p>কাস্টমারের অর্ডার দেখে ঠিকমতো ফুচকা বানাও — ঝাল টক না মিষ্টি টক, ডিম লাগবে নাকি দই — তারপর সময় থাকতেই পরিবেশন করো। দেরি হলে কাস্টমার রেগে চলে যাবে!</p>
       <label class="name-label" for="playerName">তোমার নাম (চ্যাটে দেখাবে)</label>
@@ -123,13 +131,11 @@
   </section>
 
   <section style="font-size:13px;text-align:center;padding:16px 18px;line-height:1.8;max-width:640px;margin:0 auto"><h1 style="font-size:17px;margin:0 0 6px">ফুচকা মামা (Fuchka Mama)</h1><p style="margin:0">ফুচকা মামা — মামুন হোসেন লিমন ফুচকা মামা, ফুচকা বানানোর মজার বাংলা ব্রাউজার গেম। তৈরি করেছেন মোঃ মামুন হোসেন লিমন (Md Mamun Hossen Limon), MeetBook ও পড়াশোনারও নির্মাতা।</p></section>
-<footer class="foot">ফুচকা মামা — Md Mamun Hossen Limon-এর তৈরি ফ্রি বাংলা গেম</footer>
+  <footer style="font-size:12px;text-align:center;padding:14px 10px;opacity:.75;line-height:1.9">Md Mamun Hossen Limon-এর অন্য সাইট: <a href="https://mamun-q.github.io/MeetBook/" style="color:inherit">MeetBook</a> · <a href="https://mamun-q.github.io/addabook/" style="color:inherit">আড্ডাBook</a> · <a href="https://porashona-edu.blogspot.com/" style="color:inherit">পড়াশোনা</a> · <a href="https://porashona-education.blogspot.com/" style="color:inherit">পড়াশোনা এডুকেশন</a> · <a href="https://mamunhossen.is-a.dev/" style="color:inherit">Md Mamun Hossen Limon</a> · <a href="https://mamun-q.github.io/limon-labs/" style="color:inherit">LIMON Labs</a> · <a href="https://mamun-q.github.io/hisab/" style="color:inherit">হিসাব</a> · <a href="https://mamun-q.github.io/dhaka-world/" style="color:inherit">ঢাকা ওয়ার্ল্ড</a></footer>
+  <footer class="foot">ফুচকা মামা — Md Mamun Hossen Limon-এর তৈরি ফ্রি বাংলা গেম<br>Md Mamun Hossen Limon: <a href="https://www.facebook.com/61597377434000">Facebook</a> · <a href="https://www.instagram.com/mamunhossenlimon/">Instagram</a> · <a href="https://www.threads.net/@mamunhossenlimon">Threads</a> · <a href="https://x.com/MamunHossenLimo">X</a> · <a href="https://github.com/mamun-q">GitHub</a></footer>
 </div>
 
 <script src="game.js"></script>
 <script src="chat.js"></script>
-
-<footer style="font-size:12px;text-align:center;padding:14px 10px;opacity:.75;line-height:1.9">Md Mamun Hossen Limon-এর অন্য সাইট: <a href="https://mamun-q.github.io/MeetBook/" style="color:inherit">MeetBook</a> · <a href="https://mamun-q.github.io/addabook/" style="color:inherit">আড্ডাBook</a> · <a href="https://porashona-edu.blogspot.com/" style="color:inherit">পড়াশোনা</a> · <a href="https://porashona-education.blogspot.com/" style="color:inherit">পড়াশোনা এডুকেশন</a> · <a href="https://mamunhossen.is-a.dev/" style="color:inherit">Md Mamun Hossen Limon</a> · <a href="https://mamun-q.github.io/limon-labs/" style="color:inherit">LIMON Labs</a> · <a href="https://mamun-q.github.io/hisab/" style="color:inherit">হিসাব</a> · <a href="https://mamun-q.github.io/dhaka-world/" style="color:inherit">ঢাকা ওয়ার্ল্ড</a></footer>
-<p style="text-align:center;font-size:12px;padding:8px;line-height:1.9">Md Mamun Hossen Limon: <a href="https://www.facebook.com/61597377434000">Facebook</a> · <a href="https://www.instagram.com/mamunhossenlimon/">Instagram</a> · <a href="https://www.threads.net/@mamunhossenlimon">Threads</a> · <a href="https://x.com/MamunHossenLimo">X</a> · <a href="https://github.com/mamun-q">GitHub</a></p>
 </body>
 </html>
